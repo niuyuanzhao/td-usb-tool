@@ -1,0 +1,2 @@
+REM Emulator test: boot the entry open in GRUB's editor (after a stopped run left it half typed).
+F10

@@ -1,0 +1,23 @@
+REM debian-preseed.ds: types the Debian installer's boot parameters for the T-Dongle answer disk and boots the
+REM installer, the steps that the answer set's README.txt (examples/answers/debian-preseed) gives a person.
+REM Before starting it: present the answer disk (answer on debian-preseed) with its values set, boot the Debian 13
+REM installer image on the target in UEFI mode, and wait until its GRUB menu is on the screen with the default entry
+REM highlighted. Then start it from the paired phone or the computer page: hid run debian-preseed.ds
+REM The installation then runs without questions and ERASES THE WHOLE DISK named by the set's variable disk.
+REM Keys, line by line:
+REM   e           opens the highlighted entry in GRUB's editor
+REM   DOWN x3     goes to the line that starts with linux (Debian 13's entry shows setparams, an empty line and
+REM               set background_color before it)
+REM   END         goes to the end of that line
+REM   STRING      appends, after a space, the parameters of the Debian installation guide, appendix B.2
+REM               (auto mode and the preseed file on the first disk the installer mounts under /media):
+REM               auto=true priority=critical preseed/file=/media/preseed.cfg
+REM               https://www.debian.org/releases/trixie/amd64/apbs02.en.html
+REM   F10         boots the edited entry (Ctrl-X does the same)
+STRING e
+DELAY 1000
+DOWN
+REPEAT 2
+END
+STRING  auto=true priority=critical preseed/file=/media/preseed.cfg
+F10

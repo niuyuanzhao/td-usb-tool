@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T-Dongle</title>
+<!-- Fixed loader: connects over Bluetooth and runs the control page the dongle sends (web/control.js).
+     On iPhone it lives in a Shortcut as a data: URL opened by WebBLE's "Open URL in WebBLE" action
+     (Bluefy treats data: URLs as searches). Firmware updates change only the page the dongle sends. -->
+
+<body style="font:18px -apple-system,sans-serif;margin:24px">
+<h2>T-Dongle</h2><p id="s">点“连接”，在列表里选 TDongle。</p>
+<button id="b" style="font-size:20px;padding:12px 24px">连接</button>
+<script>
+const S='7d2a0001-5c3e-4f1b-9a0e-3b6f5d8c1e20',R='7d2a0002-5c3e-4f1b-9a0e-3b6f5d8c1e20',T='7d2a0003-5c3e-4f1b-9a0e-3b6f5d8c1e20';
+const say=t=>{document.getElementById('s').textContent=t};
+const done=(c,e)=>e===c||e.endsWith('*')&&c.startsWith(e.slice(0,-1));
+let dev,rx,dec,buf='',lines=[],wait=null,queue=Promise.resolve();
+const td={name:'',onclose:null,
+send(cmd){const run=()=>new Promise((ok,no)=>{lines=[];wait={cmd,ok,no,t:setTimeout(()=>{wait=null;no(new Error('没有回应'))},60000)};
+rx.writeValueWithResponse(new TextEncoder().encode(cmd+'\n')).catch(e=>{if(wait){clearTimeout(wait.t);wait=null}no(e)})});
+const p=queue.then(run,run);queue=p.catch(()=>{});return p},
+reconnect(){return open()}};
+function data(e){buf+=dec.decode(e.target.value,{stream:true});let i;
+while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i);buf=buf.slice(i+1);if(!wait)continue;
+if(l.startsWith('#done ')&&done(wait.cmd,l.slice(6))){clearTimeout(wait.t);const w=wait;wait=null;w.ok(lines)}else lines.push(l)}}
+async function open(){const s=await(await dev.gatt.connect()).getPrimaryService(S);
+rx=await s.getCharacteristic(R);const t=await s.getCharacteristic(T);buf='';dec=new TextDecoder();
+t.removeEventListener('characteristicvaluechanged',data);t.addEventListener('characteristicvaluechanged',data);
+await t.startNotifications()}
+document.getElementById('b').onclick=async()=>{try{
+if(!navigator.bluetooth)throw new Error('这个浏览器不能用蓝牙，请用 WebBLE 打开');
+dev=await navigator.bluetooth.requestDevice({filters:[{services:[S]}]});td.name=dev.name||'';
+dev.addEventListener('gattserverdisconnected',()=>{if(wait){clearTimeout(wait.t);wait.no(new Error('蓝牙断开了'));wait=null}if(td.onclose)td.onclose()});
+say('正在连接…第一次连接时，手机会弹出配对框：输入 dongle 屏幕上的 6 位数。');await open();
+const r=await td.send('page'),h=(r[0]||'').match(/^page gzip=(\d+) b64=(\d+)$/)||[],b=r.filter(l=>l.startsWith('p ')).map(l=>l.slice(2)).join('');
+if(!h[2]||b.length!==+h[2])throw new Error('控制页没有收全，请重试');
+const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+if(u.length!==+h[1])throw new Error('控制页没有收全，请重试');
+const code=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+new Function('td',code)(td)}catch(e){say('出错了：'+e.message)}};
+</script>

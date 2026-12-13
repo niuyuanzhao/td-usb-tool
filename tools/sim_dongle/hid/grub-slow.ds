@@ -1,0 +1,10 @@
+REM Emulator test (stop midway; tools/sim_dongle/run.sh HID_PLAN): the marker goes into GRUB's editor one character at
+REM a time, so a stop can land inside it. The first run is stopped there. The second run (grub-boot.ds) presses F10 on
+REM the line as typed, so the kernel command line holds only the part of the marker typed so far.
+STRING e
+DELAY 1000
+DOWN
+REPEAT 2
+END
+STRING  console=ttyS0,115200n8 loglevel=7 tdongle_hid=
+{{marker_chars}}

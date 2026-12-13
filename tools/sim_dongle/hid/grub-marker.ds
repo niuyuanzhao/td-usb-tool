@@ -1,0 +1,12 @@
+REM Emulator test (tools/sim_dongle/run.sh HID_PLAN): open the default GRUB entry in the editor, append a marker to
+REM its kernel line and boot it. Debian 13's entry shows setparams, an empty line and set background_color before
+REM the linux line (3 down). console= and loglevel= make the kernel print its command line on the serial port.
+REM {{marker}} is replaced by a random marker per run.
+STRING e
+DELAY 1000
+DOWN
+REPEAT 2
+END
+STRING  console=ttyS0,115200n8 loglevel=7
+STRING  tdongle_hid={{marker}}
+F10

@@ -1,0 +1,97 @@
+/* The command table: one row per command and per subcommand, for every channel. Included twice: by main.c, which binds
+ * the handlers and dispatches through it, and by commands.c, which reads only the names, argument forms and echo modes
+ * (the handler names are not referenced there). The includer defines both macros:
+ *   COMMAND(name, arg, perm, handler, echo, subs)  subs: its second word names a SUB row
+ *   SUB(command, name, arg, perm, echo, handler)   handler(sub, arg) gets the words after the subcommand
+ * perm is who may run the row (commands.h, command_perm_ok): CMD_PERM_USB the USB console only, CMD_PERM_LINK also any
+ * connected phone, CMD_PERM_BONDED also a phone that paired with this dongle. A SUB row's perm is checked after its
+ * command's. echo is how the "#done" line echoes the command (commands.h, command_done_echo). Rows behind a build
+ * condition exist only in builds that have the command. No include guard: included once per table. */
+COMMAND("ping", COMMAND_ARG_NONE, CMD_PERM_LINK, cmd_ping, COMMAND_ECHO_FULL, false)
+COMMAND("status", COMMAND_ARG_NONE, CMD_PERM_LINK, cmd_status, COMMAND_ECHO_FULL, false)
+COMMAND("profiles", COMMAND_ARG_NONE, CMD_PERM_LINK, cmd_profiles, COMMAND_ECHO_FULL, false)
+COMMAND("profile", COMMAND_ARG_NONE, CMD_PERM_LINK, cmd_profile, COMMAND_ECHO_FULL, false)
+COMMAND("scan", COMMAND_ARG_NONE, CMD_PERM_LINK, cmd_scan, COMMAND_ECHO_FULL, false)
+COMMAND("select", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, cmd_select, COMMAND_ECHO_FULL, false)
+COMMAND("activate", COMMAND_ARG_OPTIONAL, CMD_PERM_LINK, cmd_activate, COMMAND_ECHO_FULL, false)
+#ifndef TD_RECOVERY_ONLY
+COMMAND("images", COMMAND_ARG_OPTIONAL, CMD_PERM_LINK, cmd_images, COMMAND_ECHO_FULL, false)
+COMMAND("mount", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, cmd_mount, COMMAND_ECHO_FULL, false)
+COMMAND("umount", COMMAND_ARG_NONE, CMD_PERM_LINK, cmd_umount, COMMAND_ECHO_FULL, false)
+COMMAND("eject", COMMAND_ARG_NONE, CMD_PERM_LINK, cmd_eject, COMMAND_ECHO_FULL, false)
+COMMAND("close", COMMAND_ARG_NONE, CMD_PERM_LINK, cmd_close, COMMAND_ECHO_FULL, false)
+COMMAND("answers", COMMAND_ARG_OPTIONAL, CMD_PERM_LINK, cmd_answers, COMMAND_ECHO_FULL, false)
+/* An answer value may be a secret: any answer command with an '=' is echoed only up to it, whatever its words. */
+COMMAND("answer", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, cmd_answer, COMMAND_ECHO_TO_EQUALS, true)
+SUB("answer", "show", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, answer_show)
+SUB("answer", "set", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_WORDS, answer_set)  /* a value typed without '=' */
+SUB("answer", "on", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, answer_on)
+SUB("answer", "off", COMMAND_ARG_NONE, CMD_PERM_LINK, COMMAND_ECHO_FULL, answer_off)
+COMMAND("scripts", COMMAND_ARG_OPTIONAL, CMD_PERM_LINK, cmd_scripts, COMMAND_ECHO_FULL, false)
+COMMAND("hid", COMMAND_ARG_OPTIONAL, CMD_PERM_LINK, cmd_hid, COMMAND_ECHO_FULL, true)
+SUB("hid", "run", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, hid_run)
+SUB("hid", "dry", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, hid_dry)
+SUB("hid", "stop", COMMAND_ARG_NONE, CMD_PERM_LINK, COMMAND_ECHO_FULL, hid_stop)
+SUB("hid", "key", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_WORDS, hid_live)   /* typed keys */
+SUB("hid", "type", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_WORDS, hid_live)  /* typed text */
+SUB("hid", "move", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, hid_live)
+SUB("hid", "click", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, hid_live)
+SUB("hid", "wheel", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, hid_live)
+/* The card's files below /tdongle (main/fm_cmd.h). Reading the tree is open to every link; changing it, and reading a
+ * file's bytes, only from the USB console or a paired phone. A name writes each space as '|'. */
+COMMAND("fm", COMMAND_ARG_OPTIONAL, CMD_PERM_LINK, cmd_fm, COMMAND_ECHO_FULL, true)
+SUB("fm", "cd", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, fm_cd)
+SUB("fm", "ls", COMMAND_ARG_OPTIONAL, CMD_PERM_LINK, COMMAND_ECHO_FULL, fm_ls)
+SUB("fm", "stat", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, fm_stat)
+SUB("fm", "mkdir", COMMAND_ARG_REQUIRED, CMD_PERM_BONDED, COMMAND_ECHO_FULL, fm_mkdir)
+SUB("fm", "rm", COMMAND_ARG_REQUIRED, CMD_PERM_BONDED, COMMAND_ECHO_FULL, fm_rm)
+SUB("fm", "mv", COMMAND_ARG_REQUIRED, CMD_PERM_BONDED, COMMAND_ECHO_FULL, fm_mv)
+SUB("fm", "up", COMMAND_ARG_REQUIRED, CMD_PERM_BONDED, COMMAND_ECHO_FULL, fm_up)
+SUB("fm", "put", COMMAND_ARG_REQUIRED, CMD_PERM_BONDED, COMMAND_ECHO_DATA, fm_put)  /* the data does not come back */
+SUB("fm", "commit", COMMAND_ARG_REQUIRED, CMD_PERM_BONDED, COMMAND_ECHO_FULL, fm_commit)
+SUB("fm", "abort", COMMAND_ARG_REQUIRED, CMD_PERM_BONDED, COMMAND_ECHO_FULL, fm_abort)
+SUB("fm", "get", COMMAND_ARG_REQUIRED, CMD_PERM_BONDED, COMMAND_ECHO_FULL, fm_get)
+SUB("fm", "sum", COMMAND_ARG_REQUIRED, CMD_PERM_BONDED, COMMAND_ECHO_FULL, fm_sum)
+SUB("fm", "df", COMMAND_ARG_NONE, CMD_PERM_LINK, COMMAND_ECHO_FULL, fm_df)
+SUB("fm", "close", COMMAND_ARG_NONE, CMD_PERM_LINK, COMMAND_ECHO_FULL, fm_close)
+SUB("fm", "clock", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, fm_clock)
+/* The whole card as a USB card reader (LUN 0), until the computer ejects it. */
+COMMAND("reader", COMMAND_ARG_OPTIONAL, CMD_PERM_LINK, cmd_reader, COMMAND_ECHO_FULL, true)
+SUB("reader", "on", COMMAND_ARG_NONE, CMD_PERM_BONDED, COMMAND_ECHO_FULL, reader_set)
+SUB("reader", "ro", COMMAND_ARG_NONE, CMD_PERM_BONDED, COMMAND_ECHO_FULL, reader_set)
+SUB("reader", "off", COMMAND_ARG_NONE, CMD_PERM_BONDED, COMMAND_ECHO_FULL, reader_set)
+#endif
+COMMAND("boot", COMMAND_ARG_OPTIONAL, CMD_PERM_LINK, cmd_boot, COMMAND_ECHO_FULL, false)
+COMMAND("trace", COMMAND_ARG_OPTIONAL, CMD_PERM_LINK, cmd_trace, COMMAND_ECHO_FULL, false)
+COMMAND("tools", COMMAND_ARG_OPTIONAL, CMD_PERM_LINK, cmd_tools, COMMAND_ECHO_FULL, false)
+#if CONFIG_BT_NIMBLE_ENABLED
+COMMAND("page", COMMAND_ARG_NONE, CMD_PERM_LINK, cmd_page, COMMAND_ECHO_FULL, false)
+COMMAND("ble", COMMAND_ARG_NONE, CMD_PERM_USB, cmd_ble, COMMAND_ECHO_FULL, false)
+#endif
+/* BLE HID central receiver commands (built on host tests and normal BLE firmware; omitted in recovery/no-BLE builds). */
+#if !defined(ESP_PLATFORM) || (defined(CONFIG_BT_NIMBLE_ENABLED) && CONFIG_BT_NIMBLE_ENABLED && !defined(TD_RECOVERY_ONLY))
+COMMAND("bt", COMMAND_ARG_OPTIONAL, CMD_PERM_LINK, cmd_bt, COMMAND_ECHO_FULL, true)
+SUB("bt", "scan", COMMAND_ARG_NONE, CMD_PERM_LINK, COMMAND_ECHO_FULL, bt_sub)
+SUB("bt", "found", COMMAND_ARG_NONE, CMD_PERM_LINK, COMMAND_ECHO_FULL, bt_sub)
+SUB("bt", "pair", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, bt_sub)
+SUB("bt", "connect", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, bt_sub)
+SUB("bt", "disconnect", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, bt_sub)
+SUB("bt", "forget", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, bt_sub)
+SUB("bt", "peers", COMMAND_ARG_NONE, CMD_PERM_LINK, COMMAND_ECHO_FULL, bt_sub)
+SUB("bt", "receiver", COMMAND_ARG_REQUIRED, CMD_PERM_LINK, COMMAND_ECHO_FULL, bt_sub)
+#endif
+COMMAND("info", COMMAND_ARG_NONE, CMD_PERM_USB, cmd_info, COMMAND_ECHO_FULL, false)
+COMMAND("inspect", COMMAND_ARG_REQUIRED, CMD_PERM_USB, cmd_inspect, COMMAND_ECHO_FULL, false)
+COMMAND("inspection", COMMAND_ARG_NONE, CMD_PERM_USB, cmd_inspection, COMMAND_ECHO_FULL, false)
+COMMAND("sd", COMMAND_ARG_NONE, CMD_PERM_USB, cmd_sd, COMMAND_ECHO_FULL, false)
+COMMAND("sdstatus", COMMAND_ARG_NONE, CMD_PERM_USB, cmd_sdstatus, COMMAND_ECHO_FULL, false)
+COMMAND("hidtest", COMMAND_ARG_NONE, CMD_PERM_USB, cmd_hidtest, COMMAND_ECHO_FULL, false)
+COMMAND("scsi", COMMAND_ARG_NONE, CMD_PERM_USB, cmd_scsi, COMMAND_ECHO_FULL, false)
+#ifdef TD_PROFILE_SEED
+COMMAND("seed-samples", COMMAND_ARG_NONE, CMD_PERM_USB, cmd_seed, COMMAND_ECHO_FULL, false)
+COMMAND("seed-report", COMMAND_ARG_NONE, CMD_PERM_USB, cmd_seed_report, COMMAND_ECHO_FULL, false)
+#endif
+COMMAND("reinsert", COMMAND_ARG_NONE, CMD_PERM_USB, cmd_reinsert, COMMAND_ECHO_FULL, false)
+COMMAND("reboot", COMMAND_ARG_OPTIONAL, CMD_PERM_USB, cmd_reboot, COMMAND_ECHO_FULL, false)
+COMMAND("download", COMMAND_ARG_OPTIONAL, CMD_PERM_USB, cmd_download, COMMAND_ECHO_FULL, false)
+COMMAND("help", COMMAND_ARG_NONE, CMD_PERM_USB, cmd_help, COMMAND_ECHO_FULL, false)

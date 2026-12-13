@@ -1,0 +1,2 @@
+# Added after sdkconfig.defaults for the recovery and one-time seed images: no radio, smallest surface.
+CONFIG_BT_ENABLED=n

@@ -1,0 +1,12 @@
+REM td_hid trace sample: every command, plain and shifted characters, combinations and a repeat.
+DEFAULT_DELAY 20
+GUI r
+DELAY 300
+STRING Hello, World! ~1 "a_b" {x}
+ENTER
+REPEAT 2
+CTRL ALT DELETE
+DEFAULTDELAY 0
+SHIFT TAB
+DELAY 50
+F10

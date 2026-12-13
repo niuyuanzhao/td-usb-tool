@@ -1,0 +1,22 @@
+{
+  "name": "AlmaLinux kickstart (OEMDRV), emulator test",
+  "label": "OEMDRV",
+  "summary": {
+    "target": "The disk named by disk, as Anaconda names it (sda, nvme0n1); all other disks are ignored",
+    "destructive": "Erases every partition on that disk (clearpart --all) and installs AlmaLinux on it."
+  },
+  "vars": [
+    {"key": "disk", "label": "Disk to erase: device name (sda, nvme0n1)", "max": 15, "chars": "a-z0-9"},
+    {"key": "hostname", "label": "Host name", "default": "alma", "max": 63, "chars": "a-z0-9-"},
+    {"key": "root_password", "label": "Root password", "kind": "secret", "max": 64,
+     "chars": "A-Za-z0-9!$%()*+,./:;=?@[]^_{}~"},
+    {"key": "timezone", "label": "Time zone", "kind": "choice", "default": "UTC",
+     "choices": ["UTC", "Europe/London", "Europe/Berlin", "America/New_York", "America/Los_Angeles",
+                 "Asia/Shanghai", "Asia/Tokyo"]},
+    {"key": "mirror", "label": "Mirror base URL (release directory)", "max": 100,
+     "default": "https://repo.almalinux.org/almalinux/10", "chars": "A-Za-z0-9:/._~%-"}
+  ],
+  "files": [
+    {"path": "ks.cfg", "template": "ks.cfg"}
+  ]
+}

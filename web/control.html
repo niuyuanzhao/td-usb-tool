@@ -1,0 +1,124 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T-Dongle</title>
+<!-- Computer loader: opens the dongle's USB serial port (Web Serial, Chrome or Edge) and runs the same control
+     page as the phone (web/control.js, beside this file) with a `td` over that port. Opened as a local file,
+     it needs no server and no network. Bluetooth is for a phone, or for a machine that is still booting. -->
+
+<body style="font:18px -apple-system,system-ui,sans-serif;margin:24px">
+<h2>T-Dongle</h2><p id="s">点“连接”，在列表里选 T-Dongle 的串口。</p>
+<button id="b" style="font-size:20px;padding:12px 24px">连接</button>
+<script>
+'use strict';
+(() => {
+  const VID = 0x303A;  // the dongle's USB vendor id (components/td_usb/include/td_usb_guard.h)
+  const say = t => { document.getElementById('s').textContent = t; };
+  const enc = new TextEncoder();
+  let port = null, reader = null, writer = null, loop = null, dec = null, buf = '', wait = null, queue = Promise.resolve();
+
+  // One reply: every line until "#done <echo>". Lines with no command waiting (the dongle's own events, or
+  // bytes left from before) are dropped, as on Bluetooth.
+  // The echo is the command itself, or P* where the command starts with P: the dongle's command table cuts what may
+  // be a secret (main/commands.h, command_done_echo). The same rule as web/loader.html, for every command.
+  const done = (cmd, echo) => echo === cmd || (echo.endsWith('*') && cmd.startsWith(echo.slice(0, -1)));
+  // Live keyboard and mouse input (the hid rows of main/commands.def that hid_live runs) would type into this very
+  // computer: this loader never sends it, whatever asks (tests/test_echo.mjs checks the list against the table).
+  const LIVE_INPUT = /^hid +(key|type|move|click|wheel)( |$)/;
+  function feed(text) {
+    buf += text;
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).replace(/\r$/, '');
+      buf = buf.slice(i + 1);
+      if (!wait) continue;
+      if (line.startsWith('#done ') && done(wait.cmd, line.slice(6))) { clearTimeout(wait.t); const w = wait; wait = null; w.ok(w.lines); }
+      else wait.lines.push(line);
+    }
+  }
+
+  function closed() {
+    if (writer) { try { writer.releaseLock(); } catch (e) {} writer = null; }
+    if (wait) { clearTimeout(wait.t); wait.no(new Error('串口断开了')); wait = null; }
+    if (window.td.onclose) window.td.onclose();
+  }
+
+  // Read until the port goes away (unplugged, or the dongle restarts), then report the link as closed.
+  async function readLoop() {
+    const r = port.readable.getReader();
+    reader = r;
+    try {
+      for (;;) {
+        const { value, done } = await r.read();
+        if (done) break;
+        feed(dec.decode(value, { stream: true }));
+      }
+    } catch (e) {
+      // a read error ends the link the same way
+    } finally {
+      if (reader === r) reader = null;
+      try { r.releaseLock(); } catch (e) {}
+    }
+    if (writer) { try { writer.releaseLock(); } catch (e) {} writer = null; }
+    try { await port.close(); } catch (e) { /* already gone */ }
+    loop = null;
+    closed();
+  }
+
+  async function open() {
+    await port.open({ baudRate: 115200 });  // USB CDC: the rate is nominal
+    writer = port.writable.getWriter();
+    dec = new TextDecoder();
+    buf = '';
+    loop = readLoop();
+  }
+
+  window.td = {
+    name: '', onclose: null,
+    // The dongle's keyboard and mouse would type into this computer itself: the control page offers no live input
+    // here (only scripts and the stop), and the dongle refuses live commands over USB anyway.
+    live: false,
+    send(cmd) {
+      const run = () => new Promise((ok, no) => {
+        if (!writer) { no(new Error('串口没有连接')); return; }
+        if (LIVE_INPUT.test(cmd)) { no(new Error('电脑页面不发送实时键鼠输入')); return; }
+        wait = { cmd, ok, no, lines: [], t: setTimeout(() => { wait = null; no(new Error('没有回应')); }, 60000) };
+        writer.write(enc.encode(cmd + '\n')).catch(e => { if (wait) { clearTimeout(wait.t); wait = null; } no(e); });
+      });
+      const p = queue.then(run, run);
+      queue = p.catch(() => {});
+      return p;
+    },
+    // Release the serial port cleanly without closing the tab, so another tool or a later reconnect can open it.
+    async disconnect() {
+      const r = reader, l = loop;
+      if (wait) { clearTimeout(wait.t); wait.no(new Error('串口已手动断开')); wait = null; }
+      if (r) { try { await r.cancel(); } catch (e) {} }
+      if (l) await l;
+    },
+    // A mount or umount re-enumerates USB: the port this page was granted comes back a few seconds later,
+    // possibly as a new object (the dongle has a serial number, so the grant survives). Find it again.
+    // When pick is true (user clicked reconnect after a manual disconnect or lost grant), open the chooser if needed.
+    async reconnect(pick) {
+      const ports = (await navigator.serial.getPorts()).filter(p => p.getInfo().usbVendorId === VID);
+      if (ports.length) port = ports.includes(port) ? port : ports[0];
+      else if (pick) port = await navigator.serial.requestPort({ filters: [{ usbVendorId: VID }] });
+      else throw new Error('还没找到 dongle 的串口');
+      return open();
+    },
+  };
+
+  document.getElementById('b').onclick = async () => {
+    try {
+      if (!navigator.serial) throw new Error('这个浏览器不能用串口，请用 Chrome 或 Edge 打开');
+      port = await navigator.serial.requestPort({ filters: [{ usbVendorId: VID }] });
+      say('正在连接…');
+      await open();
+      const page = document.createElement('script');  // the control page takes over the window from here
+      page.src = 'control.js';
+      page.onerror = () => say('出错了：找不到 control.js，它要和这个文件放在同一个文件夹');
+      document.body.append(page);
+    } catch (e) {
+      say('出错了：' + e.message);
+    }
+  };
+})();
+</script>

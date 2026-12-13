@@ -1,0 +1,22 @@
+{
+  "$schema": "urn:tdprofile:explanatory:1",
+  "description": "Fictional non-executing configuration example A.",
+  "execution": {
+    "actions": [],
+    "enabled": false
+  },
+  "profile_id": "demo-a",
+  "profile_name": "Demo A",
+  "profile_version": 1,
+  "safety": {
+    "contains_host_data": false,
+    "contains_secrets": false,
+    "disk_operations": [],
+    "read_only": true
+  },
+  "schema_version": 1,
+  "settings": {
+    "accent": "blue",
+    "message": "Configuration example A"
+  }
+}

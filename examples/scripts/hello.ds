@@ -1,0 +1,6 @@
+REM hello.ds: a harmless first script. It types one line of text and nothing else: no Enter, no shortcut, so
+REM wherever the keyboard focus is, nothing is opened, run or confirmed. Open a text editor on the target computer,
+REM click into it, then start the script from the paired phone or the computer page (hid run hello.ds). To stop it
+REM at any time: the stop button of the page, hid stop, or a press of the dongle's button.
+DELAY 500
+STRING Hello from the T-Dongle!

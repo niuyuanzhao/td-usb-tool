@@ -1,0 +1,24 @@
+# The file manager's refusal reasons: the why= key of a reply (td_fm_why_key, components/td_store) and the text the
+# control page shows for it (web/control.js). Checked against the C table and the page by the host tests.
+mounted	这个文件正被当作磁盘挂载，请先换盘或卸载
+answer	这是正在使用的应答集，请先关掉应答盘
+busy	正在忙（另一个上传或文件正被使用），请稍后再试
+firmware-dir	这是 dongle 自己用的文件夹，不能删除或改名
+exists	已有同名的文件或文件夹
+not-found	找不到这个文件或文件夹
+not-empty	文件夹不是空的
+into-itself	不能把文件夹移到它自己里面
+name	名字不合法
+long	名字太长（超过 100 字节），请在读卡器模式下处理
+hidden	不能新建以 . 开头的隐藏名字
+path	路径不对
+no-cwd	连接重新建立过，请重新进入文件夹
+full	卡已经满了
+offset	续传位置对不上，已重新对齐
+handle	这次上传已经结束或失效，请重新开始
+size	大小对不上
+mismatch	校验不一致，这次上传已丢弃
+reader	读卡器模式中，卡现在归电脑使用
+nocard	没有插卡，或者卡读不出来
+io	读写卡时出错
+dirty-volume	这张卡上次没有正常卸载，建议在电脑上用读卡器模式检查

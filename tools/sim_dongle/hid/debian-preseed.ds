@@ -1,0 +1,9 @@
+REM Emulator test (tools/sim_dongle/run.sh HID_PLAN): type the Debian preseed boot parameters into the default GRUB
+REM entry and boot it, as tests/answers/debian-preseed-test/README.txt tells a person to (3 lines down to linux).
+STRING e
+DELAY 1000
+DOWN
+REPEAT 2
+END
+STRING  auto=true priority=critical preseed/file=file:///media/preseed.cfg console=ttyS0,115200n8
+F10

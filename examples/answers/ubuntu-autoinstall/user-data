@@ -1,0 +1,29 @@
+#cloud-config
+# Unattended Ubuntu Server installation (subiquity autoinstall) from the T-Dongle answer disk. cloud-init's NoCloud
+# data source reads user-data and meta-data from a volume labelled CIDATA by itself. Add `autoinstall` to the
+# kernel command line, or Ubuntu 22.04 and later asks for confirmation before it writes to the disk (this point is
+# not in the reference below and was not re-checked).
+# Syntax: Ubuntu installation docs (Canonical), "Autoinstall configuration reference manual", section storage,
+# https://canonical-subiquity.readthedocs-hosted.com/en/latest/reference/autoinstall-reference.html
+# Target disk: the guided lvm layout with a match spec on the disk path (storage > layout > match > path; the
+# reference: "matches a disk based on path (e.g. /dev/sdc), supporting globbing"). The variable disk holds the
+# device name (sda, vda, nvme0n1) in the characters a-z0-9, so the path has no wildcard and only /dev/<disk>
+# matches. Without a match the layouts install to the largest disk; this file always gives one.
+# The lvm layout writes a new GPT partition table on that disk, then a volume group with the root file system.
+# Unverified: the reference read did not state in words that the guided layout uses the whole disk.
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  identity:
+    hostname: "{{hostname}}"
+    username: "{{username}}"
+    password: "{{password_hash}}"
+  ssh:
+    install-server: {{ssh_server}}
+  storage:
+    layout:
+      name: lvm
+      match:
+        path: "/dev/{{disk}}"

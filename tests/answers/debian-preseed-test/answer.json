@@ -1,0 +1,21 @@
+{
+  "name": "Debian preseed, emulator test",
+  "label": "DEBIAN",
+  "summary": {
+    "target": "The disk /dev/<disk>, where disk is a device name (sda, nvme0n1)",
+    "destructive": "Erases the whole disk: all files in one partition, GRUB on the same disk. Boot parameters: README.txt."
+  },
+  "vars": [
+    {"key": "disk", "label": "Disk to erase: device name (sda, nvme0n1)", "max": 15, "chars": "a-z0-9"},
+    {"key": "hostname", "label": "Host name", "default": "debian", "max": 63, "chars": "a-z0-9-"},
+    {"key": "root_password", "label": "Root password", "kind": "secret", "max": 64, "chars": "]-~!-["},
+    {"key": "username", "label": "User name", "default": "user", "max": 32, "chars": "a-z0-9_-"},
+    {"key": "user_password", "label": "User password", "kind": "secret", "max": 64, "chars": "]-~!-["},
+    {"key": "mirror_host", "label": "Debian mirror host", "default": "deb.debian.org", "max": 64,
+     "chars": "a-z0-9.-"}
+  ],
+  "files": [
+    {"path": "preseed.cfg", "template": "preseed.cfg"},
+    {"path": "README.txt", "copy": "README.txt"}
+  ]
+}

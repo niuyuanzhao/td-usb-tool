@@ -1,0 +1,101 @@
+# The #done echo of each command: command<TAB>echo, one case per line (main/commands.c, command_done_echo).
+# Every echo is the command itself, or P* where the command starts with P: the one rule every client applies.
+# Known commands echo by their row of main/commands.def; anything else echoes only its first word (and " *").
+# Read by tests/test_commands.c and the clients' tests. Placeholder secrets only: 'v' bytes or the word secret.
+answer set debian-preseed-test root_password=vv=vv|v v%41	answer set debian-preseed-test root_password=*
+answer set debian-preseed-test hostname=	answer set debian-preseed-test hostname=*
+answer set debian-preseed-test vvv	answer set *
+answer set s  k=v	answer set s  k=*
+answer  set s k=vv	answer  set s k=*
+answer sets s k=vv	answer sets s k=*
+answer setx k=vv	answer setx k=*
+answer show s k=vv	answer show s k=*
+answer set kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk=vv	answer set kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk=*
+answer set kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk=vv	answer *
+hid type vvvv|vv%21	hid type *
+hid type v=vv	hid type *
+hid type %41%42	hid type *
+hid key CTRL ALT DELETE	hid key *
+hid key GUI r	hid key *
+ping	ping
+status	status
+answer	answer
+answer show debian-preseed-test	answer show debian-preseed-test
+answer on debian-preseed-test	answer on debian-preseed-test
+answer off	answer off
+answers after=a	answers after=a
+activate id=demo=a	activate id=demo=a
+mount Win11|24H2.iso rw	mount Win11|24H2.iso rw
+scripts	scripts
+scripts after=hello.ds	scripts after=hello.ds
+hid	hid
+hid run hello.ds	hid run hello.ds
+hid dry hello.ds	hid dry hello.ds
+hid stop	hid stop
+hid move 10 -5 left	hid move 10 -5 left
+hid move -3 4	hid move -3 4
+hid click right	hid click right
+hid wheel -3	hid wheel -3
+hid keys x	hid *
+hid typed x	hid *
+hidtype x	hidtype *
+hid tpye secret	hid *
+answr x=secret	answr *
+foo bar	foo *
+foo	foo
+answer settings	answer *
+answer sho secret	answer *
+boot clear	boot clear
+tools off	tools off
+trace live	trace live
+images after=boot.iso	images after=boot.iso
+select demo-a	select demo-a
+activate	activate
+umount	umount
+reboot force	reboot force
+eject	eject
+help	help
+bt	bt
+bt scan	bt scan
+bt found	bt found
+bt pair aa:bb:cc:dd:ee:ff	bt pair aa:bb:cc:dd:ee:ff
+bt pair aa:bb:cc:dd:ee:ff rnd	bt pair aa:bb:cc:dd:ee:ff rnd
+bt pair aa:bb:cc:dd:ee:ff pub	bt pair aa:bb:cc:dd:ee:ff pub
+bt connect aa:bb:cc:dd:ee:ff	bt connect aa:bb:cc:dd:ee:ff
+bt disconnect aa:bb:cc:dd:ee:ff	bt disconnect aa:bb:cc:dd:ee:ff
+bt disconnect all	bt disconnect all
+bt forget aa:bb:cc:dd:ee:ff	bt forget aa:bb:cc:dd:ee:ff
+bt peers	bt peers
+bt receiver on	bt receiver on
+bt receiver off	bt receiver off
+bt receiver dry	bt receiver dry
+bt bogus secret	bt *
+fm	fm
+fm cd /	fm cd /
+fm cd /images	fm cd /images
+fm cd /answers/My|Set	fm cd /answers/My|Set
+fm ls	fm ls
+fm ls all	fm ls all
+fm ls all after=Debian|13.iso	fm ls all after=Debian|13.iso
+fm stat boot.iso	fm stat boot.iso
+fm mkdir new|folder	fm mkdir new|folder
+fm rm old.img	fm rm old.img
+fm mv a.iso b.iso	fm mv a.iso b.iso
+fm mv a.iso /images/b.iso	fm mv a.iso /images/b.iso
+fm up boot.iso 1048576 1a2b3c4d	fm up boot.iso 1048576 1a2b3c4d
+fm up boot.iso 1048576 1a2b3c4d replace	fm up boot.iso 1048576 1a2b3c4d replace
+fm put 3 4096 vvvvvvvvvvvvvvvv	fm put 3 4096 *
+fm put 12 0 vvvv==	fm put 12 0 *
+fm commit 3 0000000000000000000000000000000000000000000000000000000000000000 t=1765500000	fm commit 3 0000000000000000000000000000000000000000000000000000000000000000 t=1765500000
+fm abort boot.iso	fm abort boot.iso
+fm get boot.iso 0 16384	fm get boot.iso 0 16384
+fm sum boot.iso	fm sum boot.iso
+fm df	fm df
+fm close	fm close
+fm clock 1765500000	fm clock 1765500000
+fm bogus secret	fm *
+reader	reader
+reader on	reader on
+reader ro	reader ro
+reader off	reader off
+reader bogus	reader *

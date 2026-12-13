@@ -1,0 +1,21 @@
+{
+  "name": "Ubuntu Server autoinstall",
+  "label": "CIDATA",
+  "summary": {
+    "target": "The disk /dev/<disk> (lvm layout, match on path); disk is a device name (sda, nvme0n1)",
+    "destructive": "Repartitions that disk (new GPT, lvm layout): its data is lost. The boot line needs 'autoinstall'; without it Ubuntu 22.04+ asks before writing."
+  },
+  "vars": [
+    {"key": "disk", "label": "Disk to erase: device name (sda, nvme0n1)", "max": 15, "chars": "a-z0-9"},
+    {"key": "hostname", "label": "Host name", "default": "ubuntu", "max": 63, "chars": "a-z0-9-"},
+    {"key": "username", "label": "User name", "default": "ubuntu", "max": 32, "chars": "a-z0-9_-"},
+    {"key": "password_hash", "label": "Password hash: output of mkpasswd -m sha-512", "max": 128,
+     "chars": "A-Za-z0-9./$="},
+    {"key": "ssh_server", "label": "Install the OpenSSH server", "kind": "choice", "default": "true",
+     "choices": ["true", "false"]}
+  ],
+  "files": [
+    {"path": "user-data", "template": "user-data"},
+    {"path": "meta-data", "copy": "meta-data"}
+  ]
+}

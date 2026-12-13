@@ -1,0 +1,24 @@
+# ESP-IDF linked or bundled into the project (tools/setup.sh), and the linked TinyUSB component.
+.idf
+.deps/
+
+# Build output (build.nosync and the other *.nosync directories are kept out of file sync too).
+build/
+*.nosync/
+sdkconfig
+sdkconfig.old
+managed_components/
+
+# The factory flash backup and the chip identity: local only, may contain secrets (NVS).
+backup/
+
+# Host and editor droppings
+__pycache__/
+.cache/
+.DS_Store
+
+# File-sync conflict copies ("name 2.c", "sdkconfig 3")
+* [0-9]
+* [0-9].*
+* [0-9][0-9]
+* [0-9][0-9].*

@@ -1,0 +1,20 @@
+{
+  "name": "Windows autounattend",
+  "label": "UNATTEND",
+  "summary": {
+    "target": "The disk whose DiskID is disk_id, as Windows Setup numbers disks (0 = first disk)",
+    "destructive": "WIPES the disk with that DiskID (WillWipeDisk), then creates GPT partitions EFI, MSR and Windows. The dongle's disks are numbered too: check the ID."
+  },
+  "vars": [
+    {"key": "disk_id", "label": "Disk to wipe: DiskID (0 = first disk)", "kind": "number", "min": 0, "max": 99},
+    {"key": "computer_name", "label": "Computer name", "default": "TDONGLE-PC", "max": 15, "chars": "A-Za-z0-9-"},
+    {"key": "admin_password", "label": "Administrator password", "kind": "secret", "max": 64,
+     "chars": "A-Za-z0-9!#$%()*+,./:;=?@[]^_{|}~-"},
+    {"key": "language", "label": "Language of the Windows media", "kind": "choice", "default": "en-US",
+     "choices": ["en-US", "en-GB", "de-DE", "fr-FR", "es-ES", "ja-JP", "zh-CN", "zh-TW"]}
+  ],
+  "files": [
+    {"path": "Autounattend.xml", "template": "Autounattend.xml"},
+    {"path": "$WinpeDriver$", "copy": "drivers"}
+  ]
+}

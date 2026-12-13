@@ -1,0 +1,15 @@
+/* The BOOT button's bindings: one row per state and gesture, the only place they are written. main/buttons.c reads
+ * it for the behaviour, the key page and the key check alike. The includer defines
+ *   BUTTON(state, gesture, action, text)
+ * state: STATUS (the status page, HID output idle), OUTPUT (an HID activation holds the gate; the status page is
+ * shown), KEYS (the key page), CHECK (the key check). gesture: SHORT or LONG (td_board.h: classed on release).
+ * action: what the press does (buttons.h); a CHECK row is always DRY, and its text says what the status page would do.
+ * text: the words the pages show for it, at most 41 bytes. No include guard: included once per table. */
+BUTTON(STATUS, SHORT, TOOLS, "show tools disk")
+BUTTON(STATUS, LONG, OPEN_KEYS, "open the key page")
+BUTTON(OUTPUT, SHORT, STOP_HID, "stop HID output")
+BUTTON(OUTPUT, LONG, STOP_HID, "stop HID output")
+BUTTON(KEYS, SHORT, OPEN_CHECK, "open the key check")
+BUTTON(KEYS, LONG, BACK, "back to status")
+BUTTON(CHECK, SHORT, DRY, "would show tools disk (nothing done here)")
+BUTTON(CHECK, LONG, DRY, "would open the key page (nothing done here)")
